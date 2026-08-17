@@ -62,12 +62,12 @@ struct DummyRoutingCallbacks
 
   explicit DummyRoutingCallbacks(uint32_t expectedCalls) : m_expected(expectedCalls), m_called(0) {}
 
-  // ReadyCallbackOwnership callback
-  void operator()(shared_ptr<Route> route, RouterResultCode code)
+  // ReadyRoutesCallbackOwnership callback
+  void operator()(vector<shared_ptr<Route>> routes, RouterResultCode code)
   {
-    CHECK(route, ());
+    CHECK(!routes.empty() && routes.front(), ());
     m_codes.push_back(code);
-    m_routeIds.push_back(route->GetRouteId());
+    m_routeIds.push_back(routes.front()->GetRouteId());
     TestAndNotifyReadyCallbacks();
   }
 

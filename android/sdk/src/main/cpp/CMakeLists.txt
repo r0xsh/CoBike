@@ -63,6 +63,8 @@ set(SRC
   app/organicmaps/sdk/editor/OsmOAuth.cpp
   app/organicmaps/sdk/editor/ReviewEditor.cpp
   app/organicmaps/sdk/Framework.cpp
+  app/organicmaps/sdk/brouter/BRouterServiceClient.cpp
+  app/organicmaps/sdk/brouter/BRouterServiceClient.hpp
   app/organicmaps/sdk/isolines/IsolinesManager.cpp
   app/organicmaps/sdk/LocationState.cpp
   app/organicmaps/sdk/Map.cpp
