@@ -16,6 +16,6 @@ dependencyResolutionManagement {
         maven { url = URI("https://www.jitpack.io") } // MPAndroidChart
     }
 }
-rootProject.name = "CoMaps"
+rootProject.name = "CoBike"
 include(":app")
 include(":sdk")

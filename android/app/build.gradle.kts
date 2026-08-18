@@ -38,8 +38,8 @@ java {
     }
 }
 
-val appName = "CoMaps"
-val appId = "app.comaps"
+val appName = "CoBike"
+val appId = "me.antoinebagnaud.cobike"
 // These are properly set in the 'secure.properties.*' files but must be declared here for build sync to succeed.
 project.ext["secretTestStoreFile"] = "comaps-test.keystore"
 project.ext["secretTestStorePassword"] = ""
@@ -113,7 +113,7 @@ android {
             applicationIdSuffix = ".google"
             versionName = "${android.defaultConfig.versionName!!}-Google"
             buildConfigField("String", "SUPPORT_MAIL", "\"gplay@comaps.app\"")
-            buildConfigField("String", "REVIEW_URL", "\"market://details?id=app.comaps.google\"")
+            buildConfigField("String", "REVIEW_URL", "\"market://details?id=me.antoinebagnaud.cobike.google\"")
         }
 
         // Distributed directly by the project, e.g. in repo releases, chats, etc.
@@ -137,7 +137,7 @@ android {
             versionName = "${android.defaultConfig.versionName!!}-Huawei"
             versionCode = huaweiVersionCodeBase + android.defaultConfig.versionCode!!
             buildConfigField("String", "SUPPORT_MAIL", "\"huawei@comaps.app\"")
-            buildConfigField("String", "REVIEW_URL", "\"appmarket://details?id=app.comaps\"")
+            buildConfigField("String", "REVIEW_URL", "\"appmarket://details?id=me.antoinebagnaud.cobike\"")
         }
     }
 
@@ -200,7 +200,7 @@ android {
         getByName("debug") {
             storeFile = project.projectDir.resolve(File(comapsDebugKeystorePath))
             storePassword = "12345678"
-            keyAlias = "$appName Debug"
+            keyAlias = "CoMaps Debug" // Alias inside comaps-debug.keystore, not the app name.
             keyPassword = "12345678"
         }
         create("test") {
