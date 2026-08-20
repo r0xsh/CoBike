@@ -167,5 +167,12 @@
   <color name="car_speed_sign_background_night">#FFD9D9D9</color>
   <color name="car_speed_current_alert_text_light">@color/dark_red</color>
   <color name="car_speed_current_alert_text_night">#FFFF5252</color>
+
+  <!-- Surface analysis (BRouter way tags) -->
+  <color name="surface_paved">#4CAF50</color>
+  <color name="surface_gravel">#FFC107</color>
+  <color name="surface_dirt">#8D6E63</color>
+  <color name="surface_singletrack">#FF7043</color>
+  <color name="surface_unknown">#9E9E9E</color>
 </resources>
 
