@@ -36,6 +36,8 @@ std::string const kSuffixDefaultDark = "_default_dark";
 std::string const kSuffixDefaultLight = "_default_light";
 std::string const kSuffixOutdoorsLight = "_outdoors_light";
 std::string const kSuffixOutdoorsDark = "_outdoors_dark";
+std::string const kSuffixBikepackingLight = "_bikepacking_light";
+std::string const kSuffixBikepackingDark = "_bikepacking_dark";
 
 std::string const kStylesOverrideDir = "styles";
 
@@ -74,6 +76,8 @@ std::string GetStyleRulesSuffix(MapStyle mapStyle)
   case MapStyleDefaultLight: return kSuffixDefaultLight;
   case MapStyleOutdoorsLight: return kSuffixOutdoorsLight;
   case MapStyleOutdoorsDark: return kSuffixOutdoorsDark;
+  case MapStyleBikepackingLight: return kSuffixBikepackingLight;
+  case MapStyleBikepackingDark: return kSuffixBikepackingDark;
 
   case MapStyleCount: break;
   }
@@ -93,6 +97,7 @@ std::string GetStyleResourcesSuffix(MapStyle mapStyle)
   {
   case MapStyleDefaultLight:
   case MapStyleOutdoorsLight:
+  case MapStyleBikepackingLight:
 
   case MapStyleWalkingLight:
   case MapStyleWalkingOutdoorLight:
@@ -106,6 +111,7 @@ std::string GetStyleResourcesSuffix(MapStyle mapStyle)
 
   case MapStyleDefaultDark:
   case MapStyleOutdoorsDark:
+  case MapStyleBikepackingDark:
 
   case MapStyleWalkingDark:
   case MapStyleWalkingOutdoorDark:

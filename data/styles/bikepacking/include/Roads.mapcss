@@ -1,0 +1,83 @@
+/*
+ * Keep here changes of the base map style files only
+ * (see main.mapcss for exact processing order).
+ */
+
+/* Motorways and trunks are landmarks and obstacles only */
+
+line|z6-9[highway=motorway],
+line|z6-9[highway=trunk],
+{width: 0.8;}
+line|z10-11[highway=motorway],
+line|z10-11[highway=trunk],
+{width: 1.4;}
+line|z12-13[highway=motorway],
+line|z12-13[highway=trunk],
+{width: 2;}
+line|z14[highway=motorway],
+line|z14[highway=trunk],
+{width: 3;}
+line|z15[highway=motorway],
+line|z15[highway=trunk],
+{width: 4;}
+
+line|z10-13[highway=motorway_link],
+line|z10-13[highway=trunk_link],
+line|z15-[highway=service][service=parking_aisle],
+{width: 0;}
+line|z10-13[highway=motorway_link]::border,
+line|z10-13[highway=trunk_link]::border,
+line|z13-[highway=service][service=parking_aisle]::border,
+{casing-width: 0;}
+
+/*
+ * Signed bicycle routes and other roads good for cycling.
+ * The maps don't have route relations, but the generator marks all roads of
+ * a bicycle route with hwtag=yesbicycle (see generator/relation_tags.cpp),
+ * same as roads tagged with bicycle=yes or having cycle lanes.
+ */
+
+line|z8-[hwtag=yesbicycle],
+{color: @bike_route; opacity: 0.6;}
+line|z8-10[hwtag=yesbicycle],
+{width: 1.3;}
+line|z11[hwtag=yesbicycle],
+{width: 1.6;}
+line|z12[hwtag=yesbicycle],
+{width: 1.8; opacity: 0.45;}
+/* Most of the streets have it in some cities, so don't distract from cycleways */
+line|z13[hwtag=yesbicycle],
+{width: 1.8; opacity: 0.42;}
+line|z14[hwtag=yesbicycle],
+{width: 2.2; opacity: 0.42;}
+line|z15[hwtag=yesbicycle],
+{width: 2.8; opacity: 0.3;}
+line|z16[hwtag=yesbicycle],
+{width: 3.6; opacity: 0.3;}
+line|z17[hwtag=yesbicycle],
+{width: 4.4; opacity: 0.3;}
+line|z18-[hwtag=yesbicycle],
+{width: 5.4; opacity: 0.3;}
+
+/* Dedicated cycleways are the best, make them bold */
+
+line|z11-[highway=cycleway],
+line|z12-[highway=path][bicycle=designated]::cycleline,
+line|z13-[highway=footway][bicycle=designated]::cycleline,
+{color: @cycleway; opacity: 1;}
+line|z11[highway=cycleway],
+{width: 1.7;}
+line|z12[highway=cycleway],
+{width: 2.2;}
+line|z13[highway=cycleway],
+{width: 2.6;}
+line|z14[highway=cycleway],
+{width: 2.9;}
+line|z15[highway=cycleway],
+{width: 3.2;}
+line|z12-13[highway=path][bicycle=designated]::cycleline,
+line|z13[highway=footway][bicycle=designated]::cycleline,
+{width: 1.8;}
+line|z14[highway=path][bicycle=designated]::cycleline,
+line|z14[highway=footway][bicycle=designated]::cycleline,
+{width: 2.1;}

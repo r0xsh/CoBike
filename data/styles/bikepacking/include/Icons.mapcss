@@ -1,0 +1,99 @@
+/*
+ * Keep here changes of the base map style files only
+ * (see main.mapcss for exact processing order).
+ */
+
+/* 1. Hide everything for cars */
+
+node|z14-[amenity=fuel],
+node|z16-[waterway=fuel],
+node|z14-[amenity=charging_station],
+node|z15-[amenity=parking],
+area|z15-[amenity=parking][access=not],
+node|z17-[amenity=parking_entrance],
+node|z18-[amenity=parking_space],
+node|z17-[amenity=motorcycle_parking],
+node|z17-[amenity=motorcycle_rental],
+node|z16-[amenity=car_pooling],
+node|z17-[amenity=car_rental],
+node|z17-[amenity=car_sharing],
+node|z16-[amenity=car_wash],
+node|z17-[amenity=driving_school],
+node|z16-[amenity=vehicle_inspection],
+node|z17-[amenity=vending_machine][vending=parking_tickets],
+node|z17-[amenity=vending_machine][vending=fuel],
+node|z16-[barrier=toll_booth],
+node|z14-[highway=rest_area],
+area|z14-[highway=rest_area],
+node|z14-[highway=services],
+node|z19-[highway=traffic_signals],
+node|z15-[landuse=garages],
+node|z16-[shop=car],
+node|z16-[shop=car_parts],
+node|z15-[shop=car_repair],
+node|z16-[shop=caravan],
+node|z16-[shop=motorcycle],
+node|z16-[shop=motorcycle_repair],
+node|z16-[shop=tyres],
+node|z13-[tourism=caravan_site],
+{icon-image: none; text: none;}
+
+/* Charging of e-bikes is still useful */
+node|z16-[amenity=charging_station][bicycle?],
+{icon-image: charging_station-small-m.svg; text: name; text-color: @poi_label; text-offset: 1; font-size: 10;}
+
+/* 2. Water and toilets */
+
+node|z13-[amenity=drinking_water],
+node|z13-[amenity=water_point],
+node|z13-[man_made=water_tap],
+node|z13-[man_made=water_well],
+node|z13-[natural=spring],
+{icon-image: drinking-water-m.svg; icon-min-distance: 0;}
+node|z13-[amenity=water_point][drinking_water=not],
+node|z13-[man_made=water_tap][drinking_water=not],
+node|z13-[man_made=water_well][drinking_water=not],
+{icon-image: none; text: none;}
+node|z13-14[natural=spring][drinking_water=not],
+{icon-image: drinking-water-no-s.svg;}
+node|z15-[natural=spring][drinking_water=not],
+{icon-image: drinking-water-no-m.svg;}
+
+/* 3. Sleep */
+
+node|z13-[tourism=camp_site],
+{icon-image: campsite-m.svg; icon-min-distance: 0;}
+node|z13-[tourism=alpine_hut],
+node|z13-[tourism=wilderness_hut],
+node|z13-[amenity=shelter][shelter_type=basic_hut],
+{icon-image: alpine_hut-m.svg; icon-min-distance: 0;}
+node|z13-[amenity=shelter],
+node|z13-[amenity=shelter][shelter_type=lean_to],
+{icon-image: shelter-m.svg; icon-min-distance: 0;}
+/* Bus shelters would hide the real ones */
+node|z12-15[amenity=shelter][shelter_type=public_transport],
+{icon-image: none; text: none;}
+node|z16-[amenity=shelter][shelter_type=public_transport],
+{icon-image: shelter-public_transport-m.svg;}
+
+/* 4. Food */
+
+node|z14-[shop=supermarket],
+{icon-image: supermarket-m.svg; icon-min-distance: 0; text: name; text-color: @poi_label; text-offset: 1; font-size: 10;}
+node|z17-[shop=bakery],
+node|z17-[shop=pastry],
+node|z17-[shop=convenience],
+node|z17-[shop=deli],
+node|z17-[shop=farm],
+node|z17-[shop=grocery],
+node|z17-[shop=greengrocer],
+{icon-min-distance: 0;}
+
+/* 5. Bike service */
+
+node|z17-[shop=bicycle],
+{icon-min-distance: 0;}
+node|z16-[amenity=bicycle_parking],
+{icon-image: bicycle-parking-m.svg; icon-min-distance: 10;}
+node|z16-[amenity=bicycle_parking][covered=yes],
+{icon-image: bicycle-parking-covered-m.svg; icon-min-distance: 10;}

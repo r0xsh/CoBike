@@ -58,6 +58,10 @@ MapStyle MapStyleFromSettings(std::string const & str)
     return MapStyleWalkingOutdoorLight;
   else if (str == "MapStyleOutdoorsDark")
     return MapStyleWalkingOutdoorDark;
+  else if (str == "MapStyleBikepackingLight")
+    return MapStyleCyclingOutdoorLight;
+  else if (str == "MapStyleBikepackingDark")
+    return MapStyleCyclingOutdoorDark;
 #else
   else if (str == "MapStyleDefaultLight")
     return MapStyleDefaultLight;
@@ -67,6 +71,10 @@ MapStyle MapStyleFromSettings(std::string const & str)
     return MapStyleOutdoorsLight;
   else if (str == "MapStyleOutdoorsDark")
     return MapStyleOutdoorsDark;
+  else if (str == "MapStyleBikepackingLight")
+    return MapStyleBikepackingLight;
+  else if (str == "MapStyleBikepackingDark")
+    return MapStyleBikepackingDark;
 #endif
 
   return kDefaultMapStyle;
@@ -100,6 +108,8 @@ std::string MapStyleToString(MapStyle mapStyle)
   case MapStyleDefaultDark: return "MapStyleDefaultDark";
   case MapStyleOutdoorsLight: return "MapStyleOutdoorsLight";
   case MapStyleOutdoorsDark: return "MapStyleOutdoorsDark";
+  case MapStyleBikepackingLight: return "MapStyleBikepackingLight";
+  case MapStyleBikepackingDark: return "MapStyleBikepackingDark";
 
   case MapStyleCount: break;
   }
@@ -131,6 +141,7 @@ MapStyle GetLightMapStyleVariant(MapStyle mapStyle)
 
   case MapStyleDefaultDark: return MapStyleDefaultLight;
   case MapStyleOutdoorsDark: return MapStyleOutdoorsLight;
+  case MapStyleBikepackingDark: return MapStyleBikepackingLight;
 
   default: CHECK(false, ()); return MapStyleWalkingLight;
   }
@@ -155,6 +166,7 @@ MapStyle GetDarkMapStyleVariant(MapStyle mapStyle)
 
   case MapStyleDefaultLight: return MapStyleDefaultDark;
   case MapStyleOutdoorsLight: return MapStyleOutdoorsDark;
+  case MapStyleBikepackingLight: return MapStyleBikepackingDark;
 
   default: CHECK(false, ()); return MapStyleWalkingDark;
   }
@@ -165,7 +177,8 @@ bool MapStyleIsDark(MapStyle mapStyle)
   for (auto const darkStyle :
        {MapStyleWalkingDark, MapStyleWalkingOutdoorDark, MapStyleCyclingDark, MapStyleCyclingOutdoorDark,
         MapStyleDrivingDark, MapStyleDrivingOutdoorDark, MapStylePublicTransportDark,
-        MapStylePublicTransportOutdoorDark, MapStyleVehicleDark, MapStyleDefaultDark, MapStyleOutdoorsDark})
+        MapStylePublicTransportOutdoorDark, MapStyleVehicleDark, MapStyleDefaultDark, MapStyleOutdoorsDark,
+        MapStyleBikepackingDark})
     if (mapStyle == darkStyle)
       return true;
   return false;
@@ -216,6 +229,8 @@ MapStyle GetOutdoorMapStyleVariant(MapStyle mapStyle)
 
   case MapStyleDefaultLight: return MapStyleOutdoorsLight;
   case MapStyleDefaultDark: return MapStyleOutdoorsDark;
+  case MapStyleBikepackingLight: return MapStyleOutdoorsLight;
+  case MapStyleBikepackingDark: return MapStyleOutdoorsDark;
 
   default: CHECK(false, ()); return MapStyleWalkingOutdoorLight;
   }

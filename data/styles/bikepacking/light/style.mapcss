@@ -1,0 +1,7 @@
+@import("../../default/light/colors.mapcss");
+@import("../../outdoors/light/colors.mapcss");
+@import("colors.mapcss");
+
+@import("../include/main.mapcss");
+
+@import("../../default/light/drape_colors.mapcss");

@@ -1,0 +1,29 @@
+/*
+ * Keep here changes of the base map style files only
+ * (see style.mapcss for exact processing order).
+ */
+
+@bike_route: #6A3DE8;
+
+/* Roads for cars fade into the background */
+@motorway0: #D2CCC5;
+@motorway1: #D2CCC5;
+@trunk0: #D2CCC5;
+@trunk1: #D9D3CC;
+@primary0: #F3E6C4;
+@primary1: #F3E6C4;
+@primary2: #F3E6C4;
+@secondary0: #F9F0D8;
+@secondary1: #F9F0D8;
+
+@motorway1_border: #A8A29B;
+@trunk1_border: #A8A29B;
+@primary1_border: #B5AA90;
+@primary2_border: #B5AA90;
+@secondary0_border: #B8AE98;
+@secondary1_border: #B8AE98;
+
+@motorway_tunnel: #E2DDD7;
+@trunk_tunnel: #E6E2DC;
+@primary_tunnel: #F7EFDA;
+@secondary_tunnel: #FBF6E8;

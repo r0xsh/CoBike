@@ -1,0 +1,18 @@
+/*
+ * Keep here changes of the base map style files only
+ * (see main.mapcss for exact processing order).
+ */
+
+/* Hide areas for cars */
+
+area|z15-[amenity=parking],
+area|z15-[amenity=motorcycle_parking],
+area|z15-[amenity=fuel],
+area|z15-[amenity=charging_station],
+area|z15-[amenity=car_pooling],
+area|z15-[amenity=car_wash],
+area|z15-[amenity=vehicle_inspection],
+area|z13-[highway=rest_area],
+area|z13-[highway=services],
+area|z13-[landuse=garages],
+{fill-color: none;}

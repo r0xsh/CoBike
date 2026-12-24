@@ -1,0 +1,16 @@
+/*
+ * Keep here changes of the base map style files only
+ * (see main.mapcss for exact processing order).
+ */
+
+line|z10-[highway=motorway]::shield,
+line|z10-[highway=motorway_link]::shield,
+line|z10-[highway=trunk_link]::shield,
+{shield-font-size: 0;}
+
+line|z10-[highway=motorway],
+line|z10-[highway=motorway_link],
+line|z10-[highway=trunk_link],
+line|z15-[highway=service][service=parking_aisle],
+node|z15-[highway=motorway_junction],
+{text: none;}

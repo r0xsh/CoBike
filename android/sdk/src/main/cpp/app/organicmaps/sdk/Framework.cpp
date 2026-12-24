@@ -1761,6 +1761,17 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsOutdoorsLa
   return static_cast<jboolean>(frm()->HasOutdoorLayer());
 }
 
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetBikepackingLayerEnabled(JNIEnv * env, jclass,
+                                                                                           jboolean enabled)
+{
+  frm()->SetBikepackingLayer(static_cast<bool>(enabled));
+}
+
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsBikepackingLayerEnabled(JNIEnv * env, jclass)
+{
+  return static_cast<jboolean>(frm()->HasBikepackingLayer());
+}
+
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSwitchToUsingVehicleStyle(JNIEnv * env, jclass,
                                                                                           jboolean enabled)
 {

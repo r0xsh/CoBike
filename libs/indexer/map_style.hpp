@@ -28,6 +28,8 @@ enum MapStyle
   MapStyleDefaultDark = 20,
   MapStyleOutdoorsLight = 21,
   MapStyleOutdoorsDark = 22,
+  MapStyleBikepackingLight = 23,
+  MapStyleBikepackingDark = 24,
   // Add new map style here
 
   // Specifies number of MapStyle enum values, must be last

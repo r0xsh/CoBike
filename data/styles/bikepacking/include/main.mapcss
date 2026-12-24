@@ -1,0 +1,15 @@
+/*
+ * Bikepacking style is based on the Cycling Outdoor style.
+ * It highlights where to ride, sleep, eat, drink and fix a bike,
+ * and hides or fades everything that is for cars only.
+ *
+ * It's not merged into drules_proto.bin used by the map generator, so don't show
+ * features here earlier than other styles do: maps don't have them on lower zooms.
+ */
+
+@import("../../cycling_outdoor/include/main.mapcss");
+
+@import("../include/Basemap.mapcss");
+@import("../include/Roads.mapcss");
+@import("../include/Roads_label.mapcss");
+@import("../include/Icons.mapcss");

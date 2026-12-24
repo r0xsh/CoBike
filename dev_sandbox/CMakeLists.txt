@@ -107,6 +107,8 @@ copy_resources(
   drules_proto_default_dark.bin
   drules_proto_outdoors_light.bin
   drules_proto_outdoors_dark.bin
+  drules_proto_bikepacking_light.bin
+  drules_proto_bikepacking_dark.bin
   drules_proto_walking_light.bin
   drules_proto_walking_outdoor_light.bin
   drules_proto_walking_dark.bin

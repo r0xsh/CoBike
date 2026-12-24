@@ -67,6 +67,9 @@ BuildDrawingRules public-transport_outdoor  light _public-transport_outdoor_ligh
 BuildDrawingRules public-transport  dark _public-transport_dark
 BuildDrawingRules public-transport_outdoor  dark _public-transport_outdoor_dark
 
+BuildDrawingRules bikepacking  light _bikepacking_light
+BuildDrawingRules bikepacking  dark _bikepacking_dark
+
 # Keep vehicle style last to produce same visibility.txt & classificator.txt
 BuildDrawingRules vehicle  light _vehicle_light
 BuildDrawingRules vehicle  dark _vehicle_dark
@@ -80,7 +83,8 @@ python3 "$OMIM_PATH/tools/python/transit/transit_colors_export.py" \
   "$DATA_PATH/colors.txt" > /dev/null
 
 # Merged drules_proto.bin is used by the map generator.
-# It contains max visibilities (min visible zoom) for features across all styles.
+# It contains max visibilities (min visible zoom) for features across all styles
+# (except bikepacking, which isn't merged to keep the generated maps the same).
 echo "Merging styles..."
 python3 "$OMIM_PATH/tools/python/stylesheet/drules_merge.py" \
   "$DATA_PATH/drules_proto_default_light.bin" \

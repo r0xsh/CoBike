@@ -130,6 +130,7 @@ std::string_view constexpr kMapModeDrivingTrafficKey = "DrivingModeHasTraffic";
 std::string_view constexpr kMapModePublicTransportTransitLinesKey = "PublicTransportModeHasTransitLines";
 std::string_view constexpr kContourLinesKey = "HasContourLinesLayer";
 std::string_view constexpr kOutdoorKey = "HasOutdoorLayer";
+std::string_view constexpr kBikepackingKey = "HasBikepackingLayer";
 std::string_view constexpr kTrafficSimplifiedColorsKey = "TrafficSimplifiedColors";
 std::string_view constexpr kLargeFontsSize = "LargeFontsSize";
 std::string_view constexpr kFontScaleFactor = "FontScaleFactor";
@@ -2770,6 +2771,10 @@ void Framework::SwitchToMapMode(MapMode const mapMode, bool const shouldAlwaysRe
 
   settings::Set(kMapModeKey, mapModeValue);
 
+  // Bikepacking has the same style for all map modes.
+  if (HasBikepackingLayer())
+    mapStyle = MapStyleIsDark(mapStyle) ? MapStyleBikepackingDark : MapStyleBikepackingLight;
+
   SetMapStyle(mapStyle);
 
   RefreshForMapMode();
@@ -2870,6 +2875,8 @@ void Framework::SetOutdoorLayer(bool const hasOutdoorLayer)
     return;
 
   settings::Set(kOutdoorKey, hasOutdoorLayer);
+  if (hasOutdoorLayer)
+    settings::Set(kBikepackingKey, false);
 
   MapStyle mapStyle = GetMapStyle();
   if (hasOutdoorLayer)
@@ -2880,6 +2887,28 @@ void Framework::SetOutdoorLayer(bool const hasOutdoorLayer)
   SetMapStyle(mapStyle);
 
   RefreshForMapMode();
+}
+
+bool Framework::HasBikepackingLayer()
+{
+  bool hasBikepackingLayer;
+  if (!settings::Get(kBikepackingKey, hasBikepackingLayer))
+    hasBikepackingLayer = false;
+  return hasBikepackingLayer;
+}
+
+void Framework::SetBikepackingLayer(bool const hasBikepackingLayer)
+{
+  if (hasBikepackingLayer == HasBikepackingLayer())
+    return;
+
+  settings::Set(kBikepackingKey, hasBikepackingLayer);
+  if (hasBikepackingLayer)
+    settings::Set(kOutdoorKey, false);
+
+  // The vehicle style is kept until the end of navigation, see SwitchToUsingVehicleStyle().
+  if (!IsUsingVehicleStyle())
+    SwitchToMapMode(CurrentMapMode(), true /* shouldAlwaysRefresh */);
 }
 
 bool Framework::HasContourLinesLayer()

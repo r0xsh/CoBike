@@ -302,6 +302,12 @@ public:
   /// Set if the map is optimised for outdoors
   void SetOutdoorLayer(bool const hasOutdoorLayer);
 
+  /// If the map is optimised for bikepacking
+  bool HasBikepackingLayer();
+
+  /// Set if the map is optimised for bikepacking, it replaces the outdoors layer and vice versa
+  void SetBikepackingLayer(bool const hasBikepackingLayer);
+
   /// If the map has contour lines
   bool HasContourLinesLayer();
 

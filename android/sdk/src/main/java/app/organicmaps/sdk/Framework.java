@@ -331,6 +331,10 @@ public class Framework
 
   public static native boolean nativeIsOutdoorsLayerEnabled();
 
+  public static native void nativeSetBikepackingLayerEnabled(boolean enabled);
+
+  public static native boolean nativeIsBikepackingLayerEnabled();
+
   public static native void nativeSwitchToUsingVehicleStyle(boolean enabled);
 
   public static native boolean nativeIsUsingVehicleStyle();
