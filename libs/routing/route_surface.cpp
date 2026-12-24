@@ -87,6 +87,16 @@ RouteSurface SurfaceFromWayTags(std::string const & wayTags)
   std::string const tracktype = GetTagValue(wayTags, "tracktype");
   int const trackGrade = ParseTrackGrade(tracktype);
 
+  // An explicit paved or gravel surface wins over the way type: many shared
+  // cycle paths are tagged highway=path surface=asphalt.
+  if (surface == "asphalt" || surface == "paved" || surface == "concrete" ||
+      surface == "concrete:lanes" || surface == "concrete:plates" || surface == "paving_stones" ||
+      surface == "sett" || surface == "cobblestone")
+    return RouteSurface::Paved;
+  if (surface == "gravel" || surface == "fine_gravel" || surface == "compacted" ||
+      surface == "pebblestone")
+    return RouteSurface::Gravel;
+
   // Singletrack / trail.
   if (HasTag(wayTags, "mtb:scale") || HasTag(wayTags, "sac_scale"))
     return RouteSurface::Singletrack;
@@ -102,18 +112,9 @@ RouteSurface SurfaceFromWayTags(std::string const & wayTags)
   if (trackGrade >= 4)
     return RouteSurface::Dirt;
 
-  // Gravel / compacted.
-  if (surface == "gravel" || surface == "fine_gravel" || surface == "compacted" ||
-      surface == "pebblestone")
-    return RouteSurface::Gravel;
+  // No known surface value: fall back to the track grade.
   if (trackGrade >= 2)
     return RouteSurface::Gravel;
-
-  // Paved.
-  if (surface == "asphalt" || surface == "paved" || surface == "concrete" ||
-      surface == "concrete:lanes" || surface == "concrete:plates" || surface == "paving_stones" ||
-      surface == "sett" || surface == "cobblestone")
-    return RouteSurface::Paved;
   if (trackGrade == 1)
     return RouteSurface::Paved;
 

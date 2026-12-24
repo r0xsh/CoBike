@@ -22,6 +22,9 @@ UNIT_TEST(SurfaceFromWayTags_Paved)
   TEST_EQUAL(SurfaceFromWayTags("surface=paving_stones"), RouteSurface::Paved, ());
   TEST_EQUAL(SurfaceFromWayTags("surface=cobblestone"), RouteSurface::Paved, ());
   TEST_EQUAL(SurfaceFromWayTags("highway=path tracktype=grade1"), RouteSurface::Paved, ());
+  // An explicit surface wins over the way type.
+  TEST_EQUAL(SurfaceFromWayTags("highway=path surface=asphalt"), RouteSurface::Paved, ());
+  TEST_EQUAL(SurfaceFromWayTags("highway=path surface=paving_stones sac_scale=hiking"), RouteSurface::Paved, ());
 }
 
 UNIT_TEST(SurfaceFromWayTags_Gravel)
@@ -31,6 +34,7 @@ UNIT_TEST(SurfaceFromWayTags_Gravel)
   TEST_EQUAL(SurfaceFromWayTags("surface=fine_gravel"), RouteSurface::Gravel, ());
   TEST_EQUAL(SurfaceFromWayTags("surface=compacted"), RouteSurface::Gravel, ());
   TEST_EQUAL(SurfaceFromWayTags("highway=track tracktype=grade3"), RouteSurface::Gravel, ());
+  TEST_EQUAL(SurfaceFromWayTags("highway=path surface=compacted"), RouteSurface::Gravel, ());
 }
 
 UNIT_TEST(SurfaceFromWayTags_Dirt)
@@ -48,6 +52,7 @@ UNIT_TEST(SurfaceFromWayTags_Singletrack)
   TEST_EQUAL(SurfaceFromWayTags("highway=bridleway"), RouteSurface::Singletrack, ());
   TEST_EQUAL(SurfaceFromWayTags("highway=path"), RouteSurface::Singletrack, ());
   TEST_EQUAL(SurfaceFromWayTags("highway=path tracktype=grade3"), RouteSurface::Singletrack, ());
+  TEST_EQUAL(SurfaceFromWayTags("highway=path surface=ground"), RouteSurface::Singletrack, ());
   TEST_EQUAL(SurfaceFromWayTags("highway=track mtb:scale=1"), RouteSurface::Singletrack, ());
   TEST_EQUAL(SurfaceFromWayTags("highway=track sac_scale=hiking"), RouteSurface::Singletrack, ());
 }
