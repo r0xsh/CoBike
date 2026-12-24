@@ -32,5 +32,5 @@
 # BRouterServiceClient is called from native code via JNI (GetStaticMethodID),
 # which R8 cannot see. Keep it so release builds can still request routes.
 -keep class app.organicmaps.sdk.brouter.BRouterServiceClient {
-  public static java.lang.String[] calculateRoutesBlocking(android.content.Context, double[], double[], int);
+  public static java.lang.String[] calculateRoutesBlocking(android.content.Context, double[], double[], int, long);
 }

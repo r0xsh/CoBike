@@ -1,5 +1,7 @@
 #pragma once
 
+#include "base/cancellable.hpp"
+
 #include <jni.h>
 
 #include <string>
@@ -22,8 +24,11 @@ namespace jni
 // wrapped in an "ejY0" (base64 of "z64") + gzip envelope, which is decoded
 // here before the GPX is handed to the router engine.
 //
+// `cancellable` is checked before each alternative; a request which is already
+// running in BRouter can't be interrupted.
+//
 // Returns the decoded GPX documents in alternative order (index 0 = primary),
 // or an empty vector on failure.
 std::vector<std::string> BRouterCalculateRoutes(std::vector<double> const & lats, std::vector<double> const & lons,
-                                                int maxCount);
+                                                int maxCount, base::Cancellable const & cancellable);
 }  // namespace jni

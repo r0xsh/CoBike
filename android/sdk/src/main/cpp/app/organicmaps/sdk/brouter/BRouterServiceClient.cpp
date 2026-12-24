@@ -167,7 +167,7 @@ bool DecodeCompressed(std::string const & in, std::string & out)
 namespace jni
 {
 std::vector<std::string> BRouterCalculateRoutes(std::vector<double> const & lats, std::vector<double> const & lons,
-                                                int maxCount)
+                                                int maxCount, base::Cancellable const & cancellable)
 {
   ASSERT(!lats.empty() && lats.size() == lons.size(), ());
   ScopedEnv env(jni::GetJVM());
@@ -186,7 +186,7 @@ std::vector<std::string> BRouterCalculateRoutes(std::vector<double> const & lats
   if (g_calculateRoutesId == nullptr)
     g_calculateRoutesId = env->GetStaticMethodID(
         g_clientClass, "calculateRoutesBlocking",
-        "(Landroid/content/Context;[D[DI)[Ljava/lang/String;");
+        "(Landroid/content/Context;[D[DIJ)[Ljava/lang/String;");
 
   jobject appCtx = GetApplicationContext(env.get());
   if (appCtx == nullptr)
@@ -203,7 +203,7 @@ std::vector<std::string> BRouterCalculateRoutes(std::vector<double> const & lats
   jni::ScopedLocalRef<jobjectArray> const jResults(
       env.get(), static_cast<jobjectArray>(env->CallStaticObjectMethod(
                      g_clientClass, g_calculateRoutesId, appCtxRef.get(), jniLats.get(), jniLons.get(),
-                     static_cast<jint>(maxCount))));
+                     static_cast<jint>(maxCount), reinterpret_cast<jlong>(&cancellable))));
   if (jni::HandleJavaException(env.get()))
   {
     LOG(LWARNING, ("BRouterServiceClient.calculateRoutesBlocking threw"));
@@ -233,3 +233,13 @@ std::vector<std::string> BRouterCalculateRoutes(std::vector<double> const & lats
   return results;
 }
 }  // namespace jni
+
+extern "C"
+{
+JNIEXPORT jboolean Java_app_organicmaps_sdk_brouter_BRouterServiceClient_nativeIsCancelled(JNIEnv *, jclass,
+                                                                                           jlong cancellable)
+{
+  // Called back synchronously from BRouterCalculateRoutes(), which keeps the object alive.
+  return static_cast<jboolean>(reinterpret_cast<base::Cancellable const *>(cancellable)->IsCancelled());
+}
+}

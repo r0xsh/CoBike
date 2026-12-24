@@ -246,7 +246,7 @@ RouterResultCode BRouterRouter::CalculateRoute(Checkpoints const & checkpoints,
 }
 
 RouterResultCode BRouterRouter::CalculateRoutes(Checkpoints const & checkpoints,
-                                                m2::PointD const & /*startDirection*/, bool /*adjust*/,
+                                                m2::PointD const & /*startDirection*/, bool adjust,
                                                 RouterDelegate const & delegate, std::vector<Route> & routes)
 {
   routes.clear();
@@ -270,13 +270,17 @@ RouterResultCode BRouterRouter::CalculateRoutes(Checkpoints const & checkpoints,
 
   std::vector<BrouterTrack> tracks;
 #ifdef __ANDROID__
-  // One bind cycle fetches all kMaxRoutes alternatives (Java side iterates
+  // Alternatives are only offered while planning. |adjust| is set when the user
+  // left the route during navigation: fetch just the new route, without delay.
+  int const maxRoutes = adjust ? 1 : kMaxRoutes;
+  // One bind cycle fetches all alternatives (Java side iterates
   // the BRouter alternative indexes and stops on the first failure). Each
   // mode 9 document carries per-point way tags and, via the injected
   // profile:showspeed variable, a per-point <brouter:speed> that yields
   // exact per-alternative route times (the <brouter:info> metadata total is
   // shared by all alternatives and thus not per-route).
-  std::vector<std::string> const gpxList = jni::BRouterCalculateRoutes(lats, lons, kMaxRoutes);
+  std::vector<std::string> const gpxList =
+      jni::BRouterCalculateRoutes(lats, lons, maxRoutes, delegate.GetCancellable());
   for (auto const & gpx : gpxList)
   {
     if (delegate.IsCancelled())

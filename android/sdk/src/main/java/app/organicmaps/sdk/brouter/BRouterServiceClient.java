@@ -101,12 +101,14 @@ public final class BRouterServiceClient
    * @param lats      latitudes of the waypoints (length ≥ 2)
    * @param lons      longitudes of the waypoints (length ≥ 2)
    * @param count     number of alternatives to fetch (BRouter alternative index 0..count-1)
+   * @param cancellable native cancellation flag of the request, valid during the call. A BRouter
+   *                  request can't be interrupted, so it is checked before each alternative.
    * @return GPX content per alternative (index 0 = primary, in order), or {@code null}
    *         if the service is unavailable or no alternative could be fetched.
    */
   @Nullable
   public static String[] calculateRoutesBlocking(@NonNull Context ctx, @NonNull double[] lats,
-                                                 @NonNull double[] lons, int count)
+                                                 @NonNull double[] lons, int count, long cancellable)
   {
     if (lats.length < 2 || lats.length != lons.length)
     {
@@ -130,6 +132,8 @@ public final class BRouterServiceClient
       int n = 0;
       for (int idx = 0; idx < count; ++idx)
       {
+        if (nativeIsCancelled(cancellable))
+          break;
         final Bundle params = new Bundle();
         params.putDoubleArray("lats", lats);
         params.putDoubleArray("lons", lons);
@@ -177,4 +181,6 @@ public final class BRouterServiceClient
       conn.disconnect(ctx);
     }
   }
+
+  private static native boolean nativeIsCancelled(long cancellable);
 }

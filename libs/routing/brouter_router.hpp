@@ -33,7 +33,8 @@ public:
   RouterResultCode CalculateRoute(Checkpoints const & checkpoints, m2::PointD const & startDirection,
                                   bool adjust, RouterDelegate const & delegate, Route & route) override;
 
-  /// Produces up to kMaxRoutes Route objects from the BRouter GPX response.
+  /// Produces up to kMaxRoutes Route objects from the BRouter GPX response, or a
+  /// single one when rerouting (|adjust| is true).
   RouterResultCode CalculateRoutes(Checkpoints const & checkpoints, m2::PointD const & startDirection, bool adjust,
                                    RouterDelegate const & delegate, std::vector<Route> & routes) override;
   bool SupportsMultipleRoutes() const override { return true; }
