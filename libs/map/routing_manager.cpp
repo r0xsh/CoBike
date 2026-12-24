@@ -638,7 +638,7 @@ RouterType routing::GetLastUsedRouter()
   case RouterType::Pedestrian:
   case RouterType::Bicycle:
   case RouterType::Transit:
-  case RouterType::Ruler:
+  case RouterType::Ruler: return routerType;
   // BRouter is a mode of the bicycle profile (selected in the cycling
   // routing options, no dedicated plan-screen button), so the last used
   // engine is reported as Bicycle.
