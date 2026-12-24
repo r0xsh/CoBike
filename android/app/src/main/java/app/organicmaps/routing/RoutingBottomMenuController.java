@@ -80,15 +80,17 @@ final class RoutingBottomMenuController implements View.OnClickListener
   private final MaterialTextView mTime;
   @NonNull
   private final MaterialTextView mAltitudeDifference;
-  @NonNull
+  // The surface views exist only in the portrait layout: the landscape panel is
+  // a single row with no room for them. They are either all set or all null.
+  @Nullable
   private final View mSurfaceSection;
-  @NonNull
+  @Nullable
   private final View mSurfaceHeader;
-  @NonNull
+  @Nullable
   private final TextView mSurfaceChevron;
-  @NonNull
+  @Nullable
   private final SurfaceBarView mSurfaceBar;
-  @NonNull
+  @Nullable
   private final LinearLayout mSurfaceLegend;
   private boolean mSurfaceLegendExpanded = false;
   // Per-surface meters rendered the last time the surface section was built;
@@ -159,9 +161,9 @@ final class RoutingBottomMenuController implements View.OnClickListener
                                       @NonNull ShapeableImageView altitudeChart, @NonNull MaterialTextView time,
                                       @NonNull MaterialTextView altitudeDifference,
                                       @NonNull MaterialTextView timeVehicle, @Nullable MaterialTextView arrival,
-                                      @NonNull View actionFrame, @NonNull View surfaceSection,
-                                      @NonNull View surfaceHeader, @NonNull TextView surfaceChevron,
-                                      @NonNull SurfaceBarView surfaceBar, @NonNull LinearLayout surfaceLegend,
+                                      @NonNull View actionFrame, @Nullable View surfaceSection,
+                                      @Nullable View surfaceHeader, @Nullable TextView surfaceChevron,
+                                      @Nullable SurfaceBarView surfaceBar, @Nullable LinearLayout surfaceLegend,
                                       @Nullable RoutingBottomMenuListener listener)
   {
     mContext = context;
@@ -181,10 +183,13 @@ final class RoutingBottomMenuController implements View.OnClickListener
     mSurfaceChevron = surfaceChevron;
     mSurfaceBar = surfaceBar;
     mSurfaceLegend = surfaceLegend;
-    mSurfaceHeader.setOnClickListener(v -> {
-      mSurfaceLegendExpanded = !mSurfaceLegendExpanded;
-      applySurfaceLegendVisibility();
-    });
+    if (mSurfaceHeader != null)
+    {
+      mSurfaceHeader.setOnClickListener(v -> {
+        mSurfaceLegendExpanded = !mSurfaceLegendExpanded;
+        applySurfaceLegendVisibility();
+      });
+    }
     mActionMessage = actionFrame.findViewById(R.id.tv__message);
     mActionButton = actionFrame.findViewById(R.id.btn__my_position_use);
     mActionButton.setOnClickListener(this);
@@ -450,6 +455,9 @@ final class RoutingBottomMenuController implements View.OnClickListener
    */
   private void updateSurfaceSection()
   {
+    if (mSurfaceSection == null)
+      return;
+
     final Distance[] surface =
         RoutingController.get().getRouteAlternativeSurface(RoutingController.get().getActiveRouteIndex());
     if (surface == null || surface.length != SurfaceBarView.SURFACE_COLOR_RES.length)
