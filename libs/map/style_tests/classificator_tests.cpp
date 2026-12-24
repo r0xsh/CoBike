@@ -167,7 +167,6 @@ string CombineArrT(base::StringIL const & arrT)
 
 void CheckPriority(vector<base::StringIL> const & arrT, vector<size_t> const & arrI, drule::TypeT ruleType)
 {
-  Classificator const & c = classif();
   vector<vector<uint32_t>> types;
   vector<vector<string>> typesInfo;
 
@@ -175,6 +174,7 @@ void CheckPriority(vector<base::StringIL> const & arrT, vector<size_t> const & a
   {
     types.clear();
     typesInfo.clear();
+    Classificator const & c = classif();
 
     size_t ind = 0;
     for (size_t i = 0; i < arrI.size(); ++i)
