@@ -234,6 +234,61 @@ void FillSubroutesInfo(Route & route, vector<turns::TurnItem> const & turns /* =
       {Route::SubrouteAttrs(junctions.front(), junctions.back(), 0, kTestSegments.size())}));
 }
 
+// Router which returns routes with the given altitudes as alternatives.
+class AlternativesRouter : public IRouter
+{
+public:
+  explicit AlternativesRouter(vector<geometry::Altitudes> const & altitudes) : m_altitudes(altitudes) {}
+
+  // IRouter overrides:
+  string GetName() const override { return "alternatives router"; }
+  void ClearState() override {}
+  void SetGuides(GuidesTracks && /* guides */) override {}
+  bool SupportsMultipleRoutes() const override { return true; }
+
+  RouterResultCode CalculateRoutes(Checkpoints const & /* checkpoints */, m2::PointD const & /* startDirection */,
+                                   bool /* adjust */, RouterDelegate const & /* delegate */,
+                                   vector<Route> & routes) override
+  {
+    for (auto const & altitudes : m_altitudes)
+    {
+      TEST_EQUAL(altitudes.size(), kTestSegments.size() + 1, ());
+      vector<RouteSegment> segments;
+      for (size_t i = 0; i < kTestSegments.size(); ++i)
+      {
+        segments.emplace_back(kTestSegments[i], kTestTurnsReachOnly[i],
+                              geometry::PointWithAltitude(kTestRoute[i + 1], altitudes[i + 1]),
+                              RouteSegment::RoadNameInfo());
+      }
+      FillSegmentInfo(kTestTimes, segments);
+
+      Route route(GetName(), kTestRoute.begin(), kTestRoute.end(), 0 /* route id */);
+      route.SetRouteSegments(std::move(segments));
+      route.SetSubroteAttrs(vector<Route::SubrouteAttrs>(
+          {Route::SubrouteAttrs(geometry::PointWithAltitude(kTestRoute.front(), altitudes.front()),
+                                geometry::PointWithAltitude(kTestRoute.back(), altitudes.back()), 0,
+                                kTestSegments.size())}));
+      routes.push_back(std::move(route));
+    }
+    return RouterResultCode::NoError;
+  }
+
+  RouterResultCode CalculateRoute(Checkpoints const &, m2::PointD const &, bool, RouterDelegate const &,
+                                  Route &) override
+  {
+    TEST(false, ("CalculateRoutes() should be used."));
+    return RouterResultCode::InternalError;
+  }
+
+  bool FindClosestProjectionToRoad(m2::PointD const &, m2::PointD const &, double, EdgeProj &) override
+  {
+    return false;
+  }
+
+private:
+  vector<geometry::Altitudes> m_altitudes;
+};
+
 void TestMovingByUpdatingLat(SessionStateTest const & sessionState, vector<double> const & lats,
                              location::GpsInfo const & info, RoutingSession & session)
 {
@@ -286,6 +341,45 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, TestRouteBuilding)
   // Manual check of the routeBuilding mutex to avoid spurious results.
   TEST(timedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
   TEST_EQUAL(counter, 1, ());
+}
+
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, TestAlternativesAltitudes)
+{
+  vector<geometry::Altitudes> const expected = {{10, 20, 15, 30}, {5, 5, 50, 40}};
+
+  TimedSignal timedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&]()
+  {
+    InitRoutingSession();
+    m_session->SetRouter(make_unique<AlternativesRouter>(expected), nullptr);
+    m_session->SetRoutingCallbacks([&timedSignal](Route const &, RouterResultCode) { timedSignal.Signal(); },
+                                   nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */,
+                                   nullptr /* removeRouteCallback */);
+    m_session->BuildRoute(Checkpoints(kTestRoute.front(), kTestRoute.back()), RouterDelegate::kNoTimeout);
+  });
+  TEST(timedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+
+  TimedSignal checkedSignal;
+  GetPlatform().RunTask(Platform::Thread::Gui, [&]()
+  {
+    TEST_EQUAL(m_session->GetRouteCount(), expected.size(), ());
+    // The selected route doesn't matter.
+    TEST(m_session->SelectAlternative(1), ());
+    for (uint32_t i = 0; i < expected.size(); ++i)
+    {
+      vector<double> distances;
+      geometry::Altitudes altitudes;
+      TEST(m_session->GetRouteAlternativeAltitudesAndDistancesM(i, distances, altitudes), (i));
+      TEST_EQUAL(altitudes, expected[i], (i));
+      TEST_EQUAL(distances.size(), altitudes.size(), (i));
+    }
+
+    vector<double> distances;
+    geometry::Altitudes altitudes;
+    TEST(!m_session->GetRouteAlternativeAltitudesAndDistancesM(2, distances, altitudes), ());
+    checkedSignal.Signal();
+  });
+  TEST(checkedSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Altitudes were not checked."));
 }
 
 // Test on route rebuilding when current position moving from the route. Each next position

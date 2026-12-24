@@ -968,24 +968,32 @@ bool RoutingSession::GetRouteJunctionPoints(std::vector<geometry::PointWithAltit
   return true;
 }
 
+namespace
+{
+bool GetAltitudesAndDistancesM(Route const & route, std::vector<double> & routeSegDistanceM,
+                               geometry::Altitudes & routeAltitudesM)
+{
+  if (!route.IsValid() || !route.HaveAltitudes())
+    return false;
+
+  auto const & distances = route.GetSegDistanceMeters();
+  routeSegDistanceM.reserve(distances.size() + 1);
+  routeSegDistanceM.push_back(0);
+  routeSegDistanceM.insert(routeSegDistanceM.end(), distances.begin(), distances.end());
+
+  route.GetAltitudes(routeAltitudesM);
+
+  ASSERT_EQUAL(routeSegDistanceM.size(), routeAltitudesM.size(), ());
+  return true;
+}
+}  // namespace
+
 bool RoutingSession::GetRouteAltitudesAndDistancesM(std::vector<double> & routeSegDistanceM,
                                                     geometry::Altitudes & routeAltitudesM) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   ASSERT(m_route, ());
-
-  if (!m_route->IsValid() || !m_route->HaveAltitudes())
-    return false;
-
-  auto const & distances = m_route->GetSegDistanceMeters();
-  routeSegDistanceM.reserve(distances.size() + 1);
-  routeSegDistanceM.push_back(0);
-  routeSegDistanceM.insert(routeSegDistanceM.end(), distances.begin(), distances.end());
-
-  m_route->GetAltitudes(routeAltitudesM);
-
-  ASSERT_EQUAL(routeSegDistanceM.size(), routeAltitudesM.size(), ());
-  return true;
+  return GetAltitudesAndDistancesM(*m_route, routeSegDistanceM, routeAltitudesM);
 }
 
 void RoutingSession::OnTrafficInfoClear()
@@ -1089,12 +1097,17 @@ bool RoutingSession::SelectAlternative(uint32_t index)
   return true;
 }
 
+std::shared_ptr<Route> RoutingSession::GetRouteByIndex(uint32_t index) const
+{
+  if (index == 0)
+    return m_primary;
+  return index - 1 < m_alternatives.size() ? m_alternatives[index - 1] : nullptr;
+}
+
 bool RoutingSession::GetRouteAlternativeInfo(uint32_t index, double & timeSec, double & distanceM) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
-  std::shared_ptr<Route> const route = (index == 0 ? m_primary : (index - 1 < m_alternatives.size()
-                                                                      ? m_alternatives[index - 1]
-                                                                      : nullptr));
+  auto const route = GetRouteByIndex(index);
   if (!route || !route->IsValid())
     return false;
   timeSec = route->GetTotalTimeSec();
@@ -1105,13 +1118,19 @@ bool RoutingSession::GetRouteAlternativeInfo(uint32_t index, double & timeSec, d
 bool RoutingSession::GetRouteAlternativeSurfaceStats(uint32_t index, SurfaceStats & stats) const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
-  std::shared_ptr<Route> const route = (index == 0 ? m_primary : (index - 1 < m_alternatives.size()
-                                                                      ? m_alternatives[index - 1]
-                                                                      : nullptr));
+  auto const route = GetRouteByIndex(index);
   if (!route || !route->IsValid() || !route->HasSurfaceStats())
     return false;
   stats = route->GetSurfaceStats();
   return true;
+}
+
+bool RoutingSession::GetRouteAlternativeAltitudesAndDistancesM(uint32_t index, std::vector<double> & routeSegDistanceM,
+                                                               geometry::Altitudes & routeAltitudesM) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  auto const route = GetRouteByIndex(index);
+  return route && GetAltitudesAndDistancesM(*route, routeSegDistanceM, routeAltitudesM);
 }
 
 std::string DebugPrint(SessionState state)

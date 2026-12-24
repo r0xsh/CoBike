@@ -2032,6 +2032,17 @@ JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRouteAlternat
   return static_cast<jint>(timeSec);
 }
 
+// Formatted total ascent of the route at |index| (0 = primary), or null if the
+// route has no altitudes. Used by the alternative-route chips in the planning UI.
+JNIEXPORT jstring JNICALL Java_app_organicmaps_sdk_Framework_nativeGetRouteAlternativeAscent(
+    JNIEnv * env, jclass, jint index)
+{
+  uint32_t ascentM = 0;
+  if (!frm()->GetRoutingManager().GetRouteAlternativeAscent(static_cast<uint32_t>(index), ascentM))
+    return nullptr;
+  return jni::ToJavaString(env, platform::Distance::FormatAltitude(ascentM));
+}
+
 // Per-surface distances of the route at |index| (0 = primary) in the order
 // [paved, gravel, dirt, singletrack, unknown], or null when the route carries
 // no surface data (non-BRouter engines, BRouter data sets without way tags).

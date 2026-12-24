@@ -412,6 +412,11 @@ public class Framework
 
   public static native int nativeGetRouteAlternativeTimeSec(int index);
 
+  // Formatted total ascent of the route at |index| (0 = primary), or null when
+  // the route has no altitudes.
+  @Nullable
+  public static native String nativeGetRouteAlternativeAscent(int index);
+
   // Per-surface distances of the route at |index| (0 = primary) in the order
   // [paved, gravel, dirt, singletrack, unknown], or null when the route
   // carries no surface data (non-BRouter engines, BRouter data sets without

@@ -985,6 +985,7 @@
     <string name="ruler">Ruler</string>
     <string name="routing_alternative_n">Route %1$d</string>
     <string name="routing_alternative_summary">%1$s · %2$s · %3$s</string>
+    <string name="routing_alternative_ascent">%1$s · ↗ %2$s</string>
     <string name="routing_alternative_surface">%1$s · %2$s</string>
     <string name="routing_surface_title">Surface</string>
     <string name="surface_paved">Paved</string>

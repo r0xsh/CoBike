@@ -309,7 +309,7 @@ public void onUpClick()
 
   /**
    * Label of each alternative chip: "Route N" plus, when available, the
-   * formatted travel time and distance of that particular alternative
+   * formatted travel time, distance and ascent of that particular alternative
    * (extracted from the routing session via JNI).
    */
   private List<String> chipTexts(int count)
@@ -326,6 +326,9 @@ public void onUpClick()
                                                     R.dimen.text_size_routing_number).toString();
         label = requireActivity().getString(R.string.routing_alternative_summary, label,
                                             dist.toString(requireActivity()), time);
+        final String ascent = Framework.nativeGetRouteAlternativeAscent(i);
+        if (ascent != null)
+          label = requireActivity().getString(R.string.routing_alternative_ascent, label, ascent);
         final String surface = surfaceSummary(requireActivity(),
                                               RoutingController.get().getRouteAlternativeSurface(i));
         if (surface != null)

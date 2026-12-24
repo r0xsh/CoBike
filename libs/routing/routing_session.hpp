@@ -275,6 +275,10 @@ public:
   /// \brief Fills |stats| with the per-surface distances of the route at |index| (0 = primary).
   /// \returns false when the route does not exist or carried no surface data.
   bool GetRouteAlternativeSurfaceStats(uint32_t index, SurfaceStats & stats) const;
+  /// \brief Same as GetRouteAltitudesAndDistancesM() for the route at |index| (0 = primary).
+  /// \returns false when the route does not exist or has no altitudes.
+  bool GetRouteAlternativeAltitudesAndDistancesM(uint32_t index, std::vector<double> & routeSegDistanceM,
+                                                 geometry::Altitudes & routeAltitudesM) const;
   /// @}
 
   double GetCompletionPercent() const;
@@ -290,6 +294,9 @@ private:
 
     void operator()(std::vector<std::shared_ptr<Route>> routes, RouterResultCode e);
   };
+
+  /// \returns the route at |index| (0 = primary), nullptr if there is no such route.
+  std::shared_ptr<Route> GetRouteByIndex(uint32_t index) const;
 
   void AssignRoute(std::shared_ptr<Route> const & route, RouterResultCode e);
   /// \brief Like AssignRoute but also fills m_alternatives with extra candidates

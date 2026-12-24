@@ -64,8 +64,10 @@
 #include "base/stl_helpers.hpp"
 #include "base/string_utils.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <map>
 #include <numbers>
@@ -739,6 +741,24 @@ bool RoutingManager::GetRouteAlternativeInfo(uint32_t index, double & timeSec, d
 bool RoutingManager::GetRouteAlternativeSurfaceStats(uint32_t index, routing::SurfaceStats & stats) const
 {
   return m_routingSession.GetRouteAlternativeSurfaceStats(index, stats);
+}
+
+bool RoutingManager::GetRouteAlternativeAscent(uint32_t index, uint32_t & ascentM) const
+{
+  DistanceAltitude da;
+  if (!m_loadAltitudes ||
+      !m_routingSession.GetRouteAlternativeAltitudesAndDistancesM(index, da.m_distances, da.m_altitudes))
+    return false;
+
+  // Routers fill in the same default value everywhere if they don't have elevation data.
+  auto const & alts = da.m_altitudes;
+  if (std::adjacent_find(alts.begin(), alts.end(), std::not_equal_to<>()) == alts.end())
+    return false;
+
+  da.Simplify();
+  uint32_t descentM;
+  da.CalculateAscentDescent(ascentM, descentM);
+  return true;
 }
 
 void RoutingManager::RemoveRoute(bool deactivateFollowing)

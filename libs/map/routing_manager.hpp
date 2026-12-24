@@ -225,6 +225,9 @@ public:
   bool GetRouteAlternativeInfo(uint32_t index, double & timeSec, double & distanceM) const;
   /// Per-surface distances (meters) of the route at @p index (0 = primary).
   bool GetRouteAlternativeSurfaceStats(uint32_t index, routing::SurfaceStats & stats) const;
+  /// Total ascent (meters) of the route at @p index (0 = primary), calculated in the same way
+  /// as for the altitude chart. Returns false if the route has no altitudes.
+  bool GetRouteAlternativeAscent(uint32_t index, uint32_t & ascentM) const;
   /// @}
   // Sound notifications for turn instructions.
   void EnableTurnNotifications(bool enable) { m_routingSession.EnableTurnNotifications(enable); }
