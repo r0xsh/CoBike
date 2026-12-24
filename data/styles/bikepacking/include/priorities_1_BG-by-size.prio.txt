@@ -100,7 +100,7 @@
 # amenity-charging_station-small                    # WARNING: no style defined (the type will be not included into map data)
 # amenity-courthouse                                # area z15- (also has icon z17-, caption(optional) z17-)
 # amenity-fire_station                              # area z15- (also has icon z16-, caption(optional) z17-)
-# amenity-fuel                                      # WARNING: no style defined (the type will be not included into map data)
+# amenity-fuel                                      # WARNING: no drule defined for the priority (also has icon z14-, caption(optional) z14-)
 # amenity-marketplace                               # area z15- (also has icon z16-, caption(optional) z16-)
 # amenity-police                                    # area z15- (also has icon z16-, caption(optional) z17-)
 # amenity-ranger_station                            # area z13- (also has icon z13-, caption(optional) z14-)

@@ -418,7 +418,7 @@ tourism-picnic_site                                 # icon z14- (also has captio
 # === 4280
 
 # amenity-charging_station-motorcar                 # WARNING: no style defined (the type will be not included into map data)
-# amenity-fuel                                      # WARNING: no style defined (the type will be not included into map data)
+# amenity-fuel                                      # icon z14- (also has caption(optional) z14-)
 # waterway-fuel                                     # WARNING: no style defined (the type will be not included into map data)
 # === 4270
 
@@ -1780,6 +1780,9 @@ amenity-shelter                                     # icon z12- (also has captio
 # tourism-attraction                                # caption(optional) z14- (also has icon z14-)
 # tourism-gallery                                   # caption(optional) z15- (also has icon z15-)
 # === -5700
+
+# amenity-fuel                                      # caption(optional) z14- (also has icon z14-)
+# === -5730
 
 # amenity-place_of_worship-buddhist                 # caption(optional) z14- (also has icon z14-, area z13-)
 # amenity-place_of_worship-christian                # caption(optional) z14- (also has icon z14-, area z13-)

@@ -49,6 +49,15 @@ jobs:
           ref: ${{ github.event.release.tag_name }}
           fetch-depth: 200 # enough to get all commits for the current day
 
+      # .gitmodules uses relative URLs for these, which only resolve next to the upstream repo.
+      - name: Redirect relative submodules to upstream
+        shell: bash
+        run: |
+          for name in kothic just_gtfs protobuf; do
+            git config --global url."https://codeberg.org/comaps/$name.git".insteadOf \
+              "https://github.com/${{ github.repository_owner }}/$name.git"
+          done
+
       - name: Parallel submodules checkout
         shell: bash
         run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))

@@ -1,14 +1,12 @@
 # CoBike
 
-A fork of [CoMaps](https://github.com/comaps/comaps) (itself a fork of Organic Maps), made mainly for my own use.
+CoBike is a fork of [CoMaps](https://github.com/comaps/comaps). CoMaps is itself a fork of Organic Maps. I made this fork mainly for my own use.
 
 ## Why this fork
 
-The main goal is to add support for the [BRouter](https://github.com/abrensch/brouter) routing algorithm, since I really don't like the routing provided by CoMaps. I needed a fully offline solution that covers my needs.
+I added support for [BRouter](https://github.com/abrensch/brouter). BRouter is an offline routing engine for bicycles and other transport. CoMaps does not plan to add BRouter, so I added it here.
 
-CoMaps has stated that implementing BRouter is [not planned](https://codeberg.org/comaps/comaps/issues/1244), which is why this fork exists.
-
-I also loved how the [Geovelo](https://www.geovelo.fr/) app offers multiple route alternatives. Sadly, Geovelo is not fully offline and can sometimes provide weird, unsafe paths.
+I also liked the multiple route alternatives that [Geovelo](https://www.geovelo.fr/) offers. Geovelo is an online cycling app that is not fully offline. It sometimes gives unsafe paths.
 
 ## Roadmap
 
@@ -23,12 +21,14 @@ See [ROADMAP.md](ROADMAP.md) for the planned features.
 
 ## Contributing
 
-- Issues are open for ideas and bugs.
-- All pull requests unrelated to my changes should be sent to the [CoMaps upstream](https://github.com/comaps/comaps) instead.
+- Open an issue for an idea or bug.
+- Send pull requests that do not relate to this fork to the [CoMaps upstream](https://github.com/comaps/comaps) repository instead.
 
 ## Building
 
-See [docs/INSTALL.md](docs/INSTALL.md) for build instructions. To build the Android F-Droid release APK:
+See [docs/INSTALL.md](docs/INSTALL.md) for the build instructions.
+
+To build the Android F-Droid release APK, run:
 
 ```bash
 cd android
@@ -37,4 +37,4 @@ cd android
 
 ## License
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The Apache License 2.0 applies to this project. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for the full license text.
