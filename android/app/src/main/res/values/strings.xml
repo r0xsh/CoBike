@@ -983,6 +983,8 @@
     <string name="pedestrian">Pedestrian</string>
     <string name="bicycle">Bicycle</string>
     <string name="ruler">Ruler</string>
+    <string name="cue_sheet">Cue sheet</string>
+    <string name="print">Print</string>
     <string name="routing_alternative_n">Route %1$d</string>
     <string name="routing_alternative_summary">%1$s · %2$s · %3$s</string>
     <string name="routing_alternative_ascent">%1$s · ↗ %2$s</string>

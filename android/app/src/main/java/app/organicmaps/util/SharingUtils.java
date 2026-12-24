@@ -129,6 +129,15 @@ public class SharingUtils
     context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)));
   }
 
+  public static void shareText(@NonNull Context context, @NonNull String subject, @NonNull String text)
+  {
+    final Intent intent = new Intent(Intent.ACTION_SEND);
+    intent.setType(TEXT_MIME_TYPE);
+    intent.putExtra(Intent.EXTRA_SUBJECT, subject);
+    intent.putExtra(Intent.EXTRA_TEXT, text);
+    context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)));
+  }
+
   public static void shareMapObject(@NonNull Context context, @NonNull MapObject object)
   {
     Intent intent = new Intent(Intent.ACTION_SEND);
