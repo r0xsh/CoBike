@@ -51,6 +51,9 @@ struct BrouterTrack
   std::vector<double> speedKphPerPoint;
   // Per-point <time> as UTC epoch seconds, 0 when absent.
   std::vector<double> timeEpochPerPoint;
+  // Indexes of the intermediate points BRouter marked as waypoints (a <type>
+  // child on the trkpt), in order, without the first and last trackpoint.
+  std::vector<size_t> waypointIdxs;
   // Total route time in seconds from the <brouter:info> metadata, 0 when
   // absent. This is only a fallback: BRouter 1.7.x ignores a plain showspeed
   // request parameter (it is a profile expression variable), so the app
@@ -68,6 +71,13 @@ std::string const * WayTagsAt(std::vector<WayTagsRun> const & runs, size_t point
 // Parse the BRouter GPX payload once (single pass over the document), filling
 // all BrouterTrack members. Returns an empty points vector on failure.
 BrouterTrack ParseGpxResponse(std::string const & gpx);
+
+// Find the trackpoint at which the track reaches each intermediate stop of
+// |stops| (ordered). BRouter's own waypoint marks are used when there is one
+// per stop, else the closest trackpoint. The indexes are strictly increasing
+// and exclude both track ends, so they split the track into non-empty legs.
+// Returns an empty vector when the track is too short for that.
+std::vector<size_t> FindStopIndexes(BrouterTrack const & track, std::vector<m2::PointD> const & stops);
 
 // Map a BRouter OsmAnd turn code to a OM CarDirection. Returns None for
 // "continue" and unknown codes (no arrow rendered).

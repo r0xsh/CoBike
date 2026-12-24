@@ -300,11 +300,16 @@ BrouterTrack ParseGpxResponse(std::string const & gpx)
         result.altitudes.push_back(static_cast<geometry::Altitude>(
             ReadChildDouble(pt, "ele", static_cast<double>(geometry::kInvalidAltitude))));
         ParsePointExtensions(pt, pointIdx, result);
+        if (pointIdx > 0 && pt.child("type"))
+          result.waypointIdxs.push_back(pointIdx);
         ++pointIdx;
       }
     }
     break;  // single track per response
   }
+  // The destination is marked too, but it is not an intermediate point.
+  if (!result.waypointIdxs.empty() && result.waypointIdxs.back() + 1 == result.points.size())
+    result.waypointIdxs.pop_back();
   return result;
 }
 
@@ -318,6 +323,39 @@ std::string const * WayTagsAt(std::vector<WayTagsRun> const & runs, size_t point
   if (it == runs.begin())
     return nullptr;
   return &(it - 1)->tags;
+}
+
+std::vector<size_t> FindStopIndexes(BrouterTrack const & track, std::vector<m2::PointD> const & stops)
+{
+  if (track.waypointIdxs.size() == stops.size())
+    return track.waypointIdxs;
+
+  // Every leg needs at least one segment.
+  if (track.points.size() < stops.size() + 2)
+    return {};
+
+  std::vector<size_t> idxs;
+  idxs.reserve(stops.size());
+  size_t begin = 1;
+  for (size_t i = 0; i < stops.size(); ++i)
+  {
+    // Leave one point for each following stop and one for the destination.
+    size_t const end = track.points.size() - (stops.size() - i);
+    size_t best = begin;
+    double bestDistM = mercator::DistanceOnEarth(track.points[begin], stops[i]);
+    for (size_t j = begin + 1; j < end; ++j)
+    {
+      double const distM = mercator::DistanceOnEarth(track.points[j], stops[i]);
+      if (distM < bestDistM)
+      {
+        bestDistM = distM;
+        best = j;
+      }
+    }
+    idxs.push_back(best);
+    begin = best + 1;
+  }
+  return idxs;
 }
 
 turns::CarDirection BrouterTurnToCarDirection(int code, double angleDeg)

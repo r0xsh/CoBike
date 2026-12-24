@@ -148,8 +148,13 @@ void SynthesizeRoundaboutEntries(std::vector<RouteSegment> & segments)
   }
 }
 
-std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks)
+std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks, Checkpoints const & checkpoints)
 {
+  // The tracks start at the last passed checkpoint, see CalculateRoutes().
+  size_t const passedIdx = checkpoints.GetPassedIdx();
+  std::vector<m2::PointD> const & points = checkpoints.GetPoints();
+  std::vector<m2::PointD> const stops(points.begin() + passedIdx + 1, points.end() - 1);
+
   std::vector<Route> routes;
   routes.reserve(tracks.size());
   uint64_t routeId = 1;
@@ -163,6 +168,12 @@ std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks)
     std::vector<WayTagsRun> const & wayTagRuns = trackData.wayTagRuns;
     if (track.size() < 2)
       continue;
+    std::vector<size_t> const stopIdxs = FindStopIndexes(trackData, stops);
+    if (stopIdxs.size() != stops.size())
+    {
+      LOG(LWARNING, ("BRouterRouter: can't split a track of", track.size(), "points at", stops.size(), "stops"));
+      continue;
+    }
     auto const safeAlt = [](geometry::Altitude a) {
       return a == geometry::kInvalidAltitude ? geometry::kDefaultAltitudeMeters : a;
     };
@@ -217,13 +228,29 @@ std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks)
     SynthesizeRoundaboutEntries(routeSegments);
 
     std::vector<Route::SubrouteAttrs> subroutes;
-    subroutes.reserve(1);
-    // One subroute covering the whole track (matches RulerRouter / IndexRouter
-    // fallback for single-segment GPX routes).
-    subroutes.emplace_back(toPointWAIdx(track.front(), 0),
-                           toPointWAIdx(track.back(), track.size() - 1), 0, track.size() - 1);
+    subroutes.reserve(checkpoints.GetNumSubroutes());
+    // RoutingSession expects one subroute per leg, counted from the original
+    // start: legs which are already passed stay as empty subroutes.
+    auto const startAltitude = toPointWAIdx(track.front(), 0).GetAltitude();
+    for (size_t i = 0; i < passedIdx; ++i)
+    {
+      subroutes.emplace_back(geometry::PointWithAltitude(points[i], startAltitude),
+                             geometry::PointWithAltitude(points[i + 1], startAltitude), 0 /* beginSegmentIdx */,
+                             0 /* endSegmentIdx */);
+    }
+    size_t legBegin = 0;
+    auto const addLeg = [&](size_t legEnd)
+    {
+      subroutes.emplace_back(toPointWAIdx(track[legBegin], legBegin), toPointWAIdx(track[legEnd], legEnd), legBegin,
+                             legEnd);
+      legBegin = legEnd;
+    };
+    for (size_t const idx : stopIdxs)
+      addLeg(idx);
+    addLeg(track.size() - 1);
 
     route.SetRouteSegments(std::move(routeSegments));
+    route.SetCurrentSubrouteIdx(passedIdx);
     route.SetSubroteAttrs(std::move(subroutes));
     route.SetGeometry(track.begin(), track.end());
     route.SetSurfaceStats(std::move(surfaceStats));
@@ -252,9 +279,12 @@ std::vector<Route> BRouterRouter::CalculateRoutes(Checkpoints const & checkpoint
                                                   m2::PointD const & /*startDirection*/, bool /*adjust*/,
                                                   RouterDelegate const & delegate)
 {
-  std::vector<m2::PointD> const points = checkpoints.GetPoints();
-  if (points.size() < 2)
+  if (checkpoints.IsFinished())
     return {};
+  // Stops which are already passed must not be visited again: start from the
+  // last passed checkpoint, which is the current position when rerouting.
+  std::vector<m2::PointD> const points(checkpoints.GetPoints().begin() + checkpoints.GetPassedIdx(),
+                                       checkpoints.GetPoints().end());
 
   std::vector<double> lats;
   std::vector<double> lons;
@@ -305,7 +335,7 @@ std::vector<Route> BRouterRouter::CalculateRoutes(Checkpoints const & checkpoint
   }
 
   LOG(LINFO, ("BRouterRouter: produced ", tracks.size(), " alternative route(s)"));
-  return BuildRoutes(tracks);
+  return BuildRoutes(tracks, checkpoints);
 }
 
 bool BRouterRouter::FindClosestProjectionToRoad(m2::PointD const & /*point*/, m2::PointD const & /*direction*/,

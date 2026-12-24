@@ -299,4 +299,40 @@ UNIT_TEST(BuildCumulativeTimes_NoData)
   TEST_EQUAL(times.size(), 1, ());
   TEST_EQUAL(times[0], 0.0, ());
 }
+
+UNIT_TEST(FindStopIndexes_WaypointMarks)
+{
+  std::string const gpx = R"(<?xml version="1.0"?>
+<gpx version="1.1" creator="BRouter">
+  <trk>
+    <trkseg>
+      <trkpt lon="2.000000" lat="48.000000"><desc>start</desc><type>via</type></trkpt>
+      <trkpt lon="2.001000" lat="48.001000"></trkpt>
+      <trkpt lon="2.002000" lat="48.002000"><desc>via1</desc><type>shaping</type></trkpt>
+      <trkpt lon="2.003000" lat="48.003000"></trkpt>
+      <trkpt lon="2.004000" lat="48.004000"><desc>end</desc><type>via</type></trkpt>
+    </trkseg>
+  </trk>
+</gpx>)";
+  BrouterTrack const track = ParseGpxResponse(gpx);
+  TEST_EQUAL(track.waypointIdxs, std::vector<size_t>({2}), ());
+  // The mark wins even when another trackpoint is closer to the stop.
+  TEST_EQUAL(FindStopIndexes(track, {track.points[3]}), std::vector<size_t>({2}), ());
+  TEST(FindStopIndexes(track, {}).empty(), ());
+}
+
+UNIT_TEST(FindStopIndexes_ClosestPoint)
+{
+  BrouterTrack track;
+  for (int i = 0; i < 6; ++i)
+    track.points.push_back(mercator::FromLatLon(48.0 + 0.001 * i, 2.0));
+
+  TEST_EQUAL(FindStopIndexes(track, {track.points[2], track.points[4]}), std::vector<size_t>({2, 4}), ());
+  // Every leg keeps at least one segment, even for stops at the track ends.
+  TEST_EQUAL(FindStopIndexes(track, {track.points[0], track.points[0]}), std::vector<size_t>({1, 2}), ());
+  TEST_EQUAL(FindStopIndexes(track, {track.points[5], track.points[5]}), std::vector<size_t>({3, 4}), ());
+
+  track.points.resize(2);
+  TEST(FindStopIndexes(track, {track.points[1]}).empty(), ());
+}
 }  // namespace routing_test
