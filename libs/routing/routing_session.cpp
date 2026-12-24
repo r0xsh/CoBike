@@ -582,7 +582,8 @@ void RoutingSession::GenerateNotifications(std::vector<std::string> & notificati
   if (m_routingRebuildCount > m_routingRebuildAnnounceCount)
   {
     m_routingRebuildAnnounceCount = m_routingRebuildCount;
-    notifications.emplace_back(m_turnNotificationsMgr.GenerateRecalculatingText());
+    if (m_turnNotificationsMgr.IsLocaleSet())
+      notifications.emplace_back(m_turnNotificationsMgr.GenerateRecalculatingText());
     return;
   }
 
@@ -595,7 +596,8 @@ void RoutingSession::GenerateNotifications(std::vector<std::string> & notificati
           || (m_moveAwayCounterSinceLastAnnounce > kAnnounceRouteMissedCount)))
   {
     m_moveAwayCounterSinceLastAnnounce = 0;
-    notifications.emplace_back(m_turnNotificationsMgr.GenerateOffRouteText(m_lastDistance));
+    if (m_turnNotificationsMgr.IsLocaleSet())
+      notifications.emplace_back(m_turnNotificationsMgr.GenerateOffRouteText(m_lastDistance));
     return;
   }
 

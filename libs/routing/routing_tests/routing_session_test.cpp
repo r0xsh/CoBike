@@ -369,6 +369,61 @@ UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, TestRouteRebuildingMovingA
 
 // Test on route rebuilding when current position moving to the route starting far from the route.
 // Each next position is closer to the route then previous one but is not covered by route matching passage.
+// There may be no TTS locale at all, e.g. on a device without a TTS engine.
+UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, TestRecalculatingNotificationNeedsLocale)
+{
+  size_t buildCounter = 0;
+  auto const rebuild = [&, this](bool isFirstBuild)
+  {
+    TimedSignal routeBuiltSignal;
+    GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+    {
+      auto const onReady = [&routeBuiltSignal](Route const &, RouterResultCode) { routeBuiltSignal.Signal(); };
+      if (isFirstBuild)
+      {
+        InitRoutingSession();
+        Route masterRoute("dummy", kTestRoute.begin(), kTestRoute.end(), 0 /* route id */);
+        FillSubroutesInfo(masterRoute);
+        m_session->SetRouter(make_unique<DummyRouter>(masterRoute, RouterResultCode::NoError, buildCounter), nullptr);
+        m_session->SetRoutingCallbacks(onReady, nullptr /* rebuildReadyCallback */, nullptr /* needMoreMapsCallback */,
+                                       nullptr /* removeRouteCallback */);
+        m_session->BuildRoute(Checkpoints(kTestRoute.front(), kTestRoute.back()), RouterDelegate::kNoTimeout);
+      }
+      else
+      {
+        m_session->RebuildRoute(kTestRoute.front(), onReady, nullptr /* needMoreMapsCallback */,
+                                nullptr /* removeRouteCallback */, RouterDelegate::kNoTimeout,
+                                SessionState::RouteRebuilding, false /* adjustToPrevRoute */);
+      }
+    });
+    TEST(routeBuiltSignal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("Route was not built."));
+  };
+
+  auto const getNotifications = [this](bool setLocale)
+  {
+    vector<string> notifications;
+    TimedSignal signal;
+    GetPlatform().RunTask(Platform::Thread::Gui, [&, this]()
+    {
+      if (setLocale)
+        m_session->SetLocaleWithJsonForTesting(R"({"route_recalculating":"Recalculating."})", "en");
+      m_session->GenerateNotifications(notifications, false /* announceStreets */);
+      signal.Signal();
+    });
+    TEST(signal.WaitUntil(steady_clock::now() + kRouteBuildingMaxDuration), ("No notifications."));
+    return notifications;
+  };
+
+  rebuild(true /* isFirstBuild */);
+  rebuild(false /* isFirstBuild */);
+  TEST(getNotifications(false /* setLocale */).empty(), ());
+  // The skipped message isn't announced later.
+  TEST(getNotifications(true /* setLocale */).empty(), ());
+
+  rebuild(false /* isFirstBuild */);
+  TEST_EQUAL(getNotifications(false /* setLocale */), vector<string>({"Recalculating."}), ());
+}
+
 UNIT_CLASS_TEST(AsyncGuiThreadTestWithRoutingSession, TestRouteRebuildingMovingToRoute)
 {
   location::GpsInfo info;

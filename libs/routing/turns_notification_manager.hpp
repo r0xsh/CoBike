@@ -50,6 +50,7 @@ public:
   void SetLengthUnits(measurement_utils::Units units);
   void SetSpeedMetersPerSecond(double speed);
   void SetLocale(std::string const & locale) { m_getTtsText.SetLocale(locale); }
+  bool IsLocaleSet() const { return m_getTtsText.IsLocaleSet(); }
   measurement_utils::Units GetLengthUnits() const { return m_settings.GetLengthUnits(); }
   void SetLocaleWithJsonForTesting(std::string const & json, std::string const & locale);
 

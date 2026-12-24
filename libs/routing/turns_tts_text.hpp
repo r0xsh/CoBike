@@ -36,6 +36,10 @@ public:
   /// \note See sound/tts/languages.txt for the full list of available locales.
   void SetLocale(std::string const & locale);
 
+  /// @return false until a locale is set, e.g. when there is no TTS engine on the device.
+  /// \note The Get*Notification() methods must not be called in this case.
+  bool IsLocaleSet() const { return m_getCurLang != nullptr; }
+
   /// @return current TTS locale. For example "en", "ru", "zh-Hant" and so on.
   /// \note The method returns correct locale after SetLocale has been called.
   /// If not, it returns an empty string.

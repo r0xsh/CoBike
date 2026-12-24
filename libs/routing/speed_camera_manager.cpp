@@ -104,7 +104,8 @@ void SpeedCameraManager::GenerateNotifications(std::vector<std::string> & notifi
 
   if (VoiceSignalAvailable())
   {
-    notifications.emplace_back(m_notificationManager.GenerateSpeedCameraText());
+    if (m_notificationManager.IsLocaleSet())
+      notifications.emplace_back(m_notificationManager.GenerateSpeedCameraText());
     ++m_voiceSignalCounter;
   }
 
