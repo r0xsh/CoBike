@@ -72,6 +72,9 @@ std::string const * WayTagsAt(std::vector<WayTagsRun> const & runs, size_t point
 // all BrouterTrack members. Returns an empty points vector on failure.
 BrouterTrack ParseGpxResponse(std::string const & gpx);
 
+// \returns true when the way tags describe a roundabout.
+bool IsRoundaboutWay(std::string const & wayTags);
+
 // Find the trackpoint at which the track reaches each intermediate stop of
 // |stops| (ordered). BRouter's own waypoint marks are used when there is one
 // per stop, else the closest trackpoint. The indexes are strictly increasing
@@ -80,7 +83,8 @@ BrouterTrack ParseGpxResponse(std::string const & gpx);
 std::vector<size_t> FindStopIndexes(BrouterTrack const & track, std::vector<m2::PointD> const & stops);
 
 // Map a BRouter OsmAnd turn code to a OM CarDirection. Returns None for
-// "continue" and unknown codes (no arrow rendered).
+// "continue" and unknown codes (no arrow rendered). Roundabout codes map to
+// EnterRoundAbout: BRouter places them at the roundabout entry.
 turns::CarDirection BrouterTurnToCarDirection(int code, double angleDeg);
 
 // Roundabout exit number encoded in a turn code; 0 for non-roundabout codes.

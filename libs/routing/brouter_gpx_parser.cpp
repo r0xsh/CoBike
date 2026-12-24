@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -325,6 +326,16 @@ std::string const * WayTagsAt(std::vector<WayTagsRun> const & runs, size_t point
   return &(it - 1)->tags;
 }
 
+bool IsRoundaboutWay(std::string const & wayTags)
+{
+  std::istringstream stream(wayTags);
+  std::string tag;
+  while (stream >> tag)
+    if (tag == "junction=roundabout" || tag == "junction=circular")
+      return true;
+  return false;
+}
+
 std::vector<size_t> FindStopIndexes(BrouterTrack const & track, std::vector<m2::PointD> const & stops)
 {
   if (track.waypointIdxs.size() == stops.size())
@@ -389,7 +400,7 @@ turns::CarDirection BrouterTurnToCarDirection(int code, double angleDeg)
   case kTurnRNLB5:
   case kTurnRNLB6:
   case kTurnRNLB7:
-  case kTurnRNLB8: return turns::CarDirection::LeaveRoundAbout;
+  case kTurnRNLB8: return turns::CarDirection::EnterRoundAbout;
   case kTurnC:
   default:
     // No explicit turn: fall back to the angle if the GPX provides one.

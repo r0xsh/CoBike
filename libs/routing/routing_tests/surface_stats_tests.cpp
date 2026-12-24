@@ -300,6 +300,20 @@ UNIT_TEST(BuildCumulativeTimes_NoData)
   TEST_EQUAL(times[0], 0.0, ());
 }
 
+UNIT_TEST(BrouterTurnToCarDirection_Roundabout)
+{
+  int constexpr kRNDB2 = 12;
+  TEST_EQUAL(BrouterTurnToCarDirection(kRNDB2, 0.0), turns::CarDirection::EnterRoundAbout, ());
+  TEST_EQUAL(BrouterTurnExitNumber(kRNDB2), 2, ());
+}
+
+UNIT_TEST(IsRoundaboutWay_Smoke)
+{
+  TEST(IsRoundaboutWay("highway=tertiary junction=roundabout oneway=yes"), ());
+  TEST(!IsRoundaboutWay("highway=tertiary"), ());
+  TEST(!IsRoundaboutWay(""), ());
+}
+
 UNIT_TEST(FindStopIndexes_WaypointMarks)
 {
   std::string const gpx = R"(<?xml version="1.0"?>
