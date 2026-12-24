@@ -952,6 +952,8 @@ public class RoutingController
     // Refresh the cached RoutingInfo so the time/distance shown in the route
     // plan panel reflects the newly active alternative.
     mCachedRoutingInfo = Framework.nativeGetRouteFollowingInfo();
+    // Consumers of the exported route must see the newly active alternative.
+    updateRouteGeometry();
     mContainer.updateBuildProgress(mLastBuildProgress, mLastRouterType);
     return true;
   }
