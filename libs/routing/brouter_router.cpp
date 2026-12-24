@@ -5,7 +5,6 @@
 #include "routing/route.hpp"
 #include "routing/route_surface.hpp"
 #include "routing/router_delegate.hpp"
-#include "routing/routing_helpers.hpp"
 #include "routing/segment.hpp"
 #include "routing/turns.hpp"
 
@@ -35,8 +34,9 @@ namespace
 // Find the hint for the segment ending at polyline point `idx + 1`. Each
 // <rtept> carries an `offset` which is the trkpt (polyline point) index of the
 // maneuver.
-// With exact=true the hint must land exactly on the segment end (offset + 1 ==
-// segEnd): one turn per maneuver, arrow on the road leaving the junction.
+// With exact=true the hint must land exactly on the segment end (offset ==
+// segEnd): the turn belongs to the segment arriving at the junction, and its
+// index is the junction itself.
 // With exact=false the nearest hint is returned; used for road-name
 // propagation, which tolerates offset drift.
 TurnHint const * FindHintForSegment(std::vector<TurnHint> const & hints, int idx, bool exact)
@@ -48,7 +48,7 @@ TurnHint const * FindHintForSegment(std::vector<TurnHint> const & hints, int idx
   {
     for (auto const & h : hints)
     {
-      if (h.offset + 1 == segEnd)
+      if (h.offset == segEnd)
         return &h;
     }
     return nullptr;
@@ -180,6 +180,7 @@ std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks)
     // attaches the way tags to the point the way ends at, so segment i
     // (points i -> i + 1) inherits the tags carried by point i + 1.
     SurfaceStats surfaceStats;
+    double distFromBeginningMerc = 0.0;
     for (size_t i = 0; i < track.size() - 1; ++i)
     {
       // m_index is the polyline point index that this turn applies to, which
@@ -188,7 +189,8 @@ std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks)
       turns::TurnItem turn = BuildTurnItem(static_cast<int>(i), hints, pointIndex);
       if (i == track.size() - 2)
         turn = turns::TurnItem(pointIndex, turns::CarDirection::ReachedYourDestination);
-      geometry::PointWithAltitude const junction = toPointWAIdx(track[i], i);
+      // The junction of a segment is its end, i.e. point i + 1.
+      geometry::PointWithAltitude const junction = toPointWAIdx(track[i + 1], i + 1);
       RouteSegment::RoadNameInfo roadNameInfo;
       // Propagate BRouter street name / ref / dest when present (nearest hint
       // tolerates small offset drift from BRouter).
@@ -206,9 +208,13 @@ std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks)
       double const segDistM = mercator::DistanceOnEarth(track[i], track[i + 1]);
       surfaceStats.m_distanceM[static_cast<size_t>(surface)] += segDistM;
       surfaceStats.m_totalM += segDistM;
+
+      // FillSegmentInfo() is not used here: it measures between junctions, so
+      // it would leave out the first segment.
+      distFromBeginningMerc += track[i].Length(track[i + 1]);
+      routeSegments.back().SetDistancesAndTime(surfaceStats.m_totalM, distFromBeginningMerc, times[i]);
     }
     SynthesizeRoundaboutEntries(routeSegments);
-    FillSegmentInfo(times, routeSegments);
 
     std::vector<Route::SubrouteAttrs> subroutes;
     subroutes.reserve(1);
