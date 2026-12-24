@@ -14,16 +14,16 @@ If you want to put this in a GitHub Project, these labels work well:
 
 Most of the data for these features already comes back from BRouter. The goal is small changes that make CoBike feel like the gravel Komoot of the open source world.
 
-- [ ] **Surface analysis** (`size:m` `priority:high`)
+- [x] **Surface analysis** (`size:m` `priority:high`)
   Read the `surface` and `smoothness` tags from BRouter's GPX output. Show a short breakdown for each route, like "62% paved, 30% gravel, 8% singletrack". Also color the route line by surface type. This is the one feature that turns a normal cycling app into a real bikepacking app.
 
-- [ ] **Alternatives with stats** (`size:s` `priority:high`)
+- [x] **Alternatives with stats** (`size:s` `priority:high`)
   We already ask BRouter for alternative routes. Today there's no way to compare them. Show a short summary for each one: distance, climbing, and surface mix. Picking a route shouldn't feel like a guess.
 
 - [ ] **GPX export with turn instructions** (`size:s` `priority:high`)
   Let users export the planned route as a GPX file. Include BRouter's turn instructions so it works on Garmin and Wahoo bike computers. Organic Maps only exports KML or KMZ today, which most bike computers don't read well.
 
-- [ ] **Cue sheet** (`size:s` `priority:medium`)
+- [x] **Cue sheet** (`size:s` `priority:medium`)
   A printable turn-by-turn list. Every long ride should have a paper backup in case the phone dies.
 
 ## Phase 2: Bikepacking places
@@ -54,6 +54,9 @@ These take more time and carry more risk. We'll only do them once the earlier ph
 
 - [ ] **Follow a GPX track** (`size:l` `priority:medium`)
   Let users import a planned track and follow it without re-routing. Useful for riders who trust their plan and don't want the app to "help". BRouter can snap to the track.
+
+- [ ] **Flat ground layer** (`size:l` `priority:medium`)
+  A toggle layer that helps find a place to pitch a tent. Tint only the ground that is flat enough, a bit like a heatmap, and leave the rest of the map untouched. Skip water, buildings, roads, and wetland. The contour lines in the maps are too coarse for this (every 20 m in Finistère), so it needs a small extra offline file per region, made from open height data. Start with a trial on Finistère using IGN's [RGE ALTI 5 m](https://data.geopf.fr/telechargement/resource/RGEALTI) (342 MB download) to see if the spots are believable. The layer can't tell if camping is allowed there, so the app should say so.
 
 - [ ] **Sunrise and sunset per stage** (`size:s` `priority:low`)
   Pure offline math. Helps users plan realistic daily distances.
