@@ -25,7 +25,7 @@ bool KeysEqual(std::string const & a, std::string const & b)
 }
 
 // Extracts the value of a single "key=value" token, case-insensitive key.
-// Returns empty string when the key is absent.
+// The value is returned in lowercase. Returns empty string when the key is absent.
 std::string GetTagValue(std::string const & wayTags, std::string const & key)
 {
   std::istringstream stream(wayTags);
@@ -37,7 +37,10 @@ std::string GetTagValue(std::string const & wayTags, std::string const & key)
       continue;
     if (!KeysEqual(token.substr(0, eq), key))
       continue;
-    return token.substr(eq + 1);
+    std::string value = token.substr(eq + 1);
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return value;
   }
   return {};
 }
