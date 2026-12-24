@@ -394,6 +394,11 @@ public:
 
   void SetRouteSegments(std::vector<RouteSegment> && routeSegments);
 
+  /// \brief Allows matching the position to segments which are not real mwm features.
+  /// It's for engines whose routes follow roads without knowing their features.
+  /// \note Should be called after SetRouteSegments().
+  void MakeFakeSegmentsMatchable() { m_poly.SetFakeSegmentIndexes({}); }
+
   std::vector<RouteSegment> & GetRouteSegments() { return m_routeSegments; }
   std::vector<RouteSegment> const & GetRouteSegments() const { return m_routeSegments; }
   RoutingSettings const & GetCurrentRoutingSettings() const { return m_routingSettings; }

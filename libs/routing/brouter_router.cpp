@@ -250,6 +250,8 @@ std::vector<Route> BuildRoutes(std::vector<BrouterTrack> const & tracks, Checkpo
     addLeg(track.size() - 1);
 
     route.SetRouteSegments(std::move(routeSegments));
+    // The segments have no mwm feature, but the track follows real roads.
+    route.MakeFakeSegmentsMatchable();
     route.SetCurrentSubrouteIdx(passedIdx);
     route.SetSubroteAttrs(std::move(subroutes));
     route.SetGeometry(track.begin(), track.end());
