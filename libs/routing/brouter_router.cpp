@@ -235,22 +235,23 @@ BRouterRouter::BRouterRouter() = default;
 BRouterRouter::~BRouterRouter() = default;
 
 RouterResultCode BRouterRouter::CalculateRoute(Checkpoints const & checkpoints,
-                                               m2::PointD const & /*startDirection*/, bool /*adjust*/,
+                                               m2::PointD const & startDirection, bool adjust,
                                                RouterDelegate const & delegate, Route & route)
 {
-  auto const routes = CalculateRoutes(checkpoints, m2::PointD::Zero(), false, delegate);
-  if (routes.empty())
-    return RouterResultCode::RouteNotFound;
-  route = routes.front();
-  return RouterResultCode::NoError;
+  std::vector<Route> routes;
+  auto const code = CalculateRoutes(checkpoints, startDirection, adjust, delegate, routes);
+  if (code == RouterResultCode::NoError)
+    route = std::move(routes.front());
+  return code;
 }
 
-std::vector<Route> BRouterRouter::CalculateRoutes(Checkpoints const & checkpoints,
-                                                  m2::PointD const & /*startDirection*/, bool /*adjust*/,
-                                                  RouterDelegate const & delegate)
+RouterResultCode BRouterRouter::CalculateRoutes(Checkpoints const & checkpoints,
+                                                m2::PointD const & /*startDirection*/, bool /*adjust*/,
+                                                RouterDelegate const & delegate, std::vector<Route> & routes)
 {
+  routes.clear();
   if (checkpoints.IsFinished())
-    return {};
+    return RouterResultCode::RouteNotFound;
   // Stops which are already passed must not be visited again: start from the
   // last passed checkpoint, which is the current position when rerouting.
   std::vector<m2::PointD> const points(checkpoints.GetPoints().begin() + checkpoints.GetPassedIdx(),
@@ -283,7 +284,11 @@ std::vector<Route> BRouterRouter::CalculateRoutes(Checkpoints const & checkpoint
 
     BrouterTrack track = ParseGpxResponse(gpx);
     if (track.points.size() < 2)
+    {
+      // BRouter returns a plain text message instead of a GPX when it fails.
+      LOG(LWARNING, ("BRouterRouter: no track in the response:", gpx.substr(0, 200)));
       break;
+    }
 
     bool const duplicate = std::any_of(
         tracks.begin(), tracks.end(),
@@ -294,18 +299,21 @@ std::vector<Route> BRouterRouter::CalculateRoutes(Checkpoints const & checkpoint
     tracks.push_back(std::move(track));
   }
 #else
-  LOG(LWARNING, ("BRouterRouter: BRouter is Android-only; returning empty result"));
-  return {};
+  LOG(LWARNING, ("BRouterRouter: BRouter is Android-only; returning no route"));
 #endif
 
-  if (tracks.empty())
+  if (delegate.IsCancelled())
+    return RouterResultCode::Cancelled;
+
+  routes = BuildRoutes(tracks, checkpoints);
+  if (routes.empty())
   {
     LOG(LWARNING, ("BRouterRouter: no routes returned by BRouter service"));
-    return {};
+    return RouterResultCode::RouteNotFound;
   }
 
-  LOG(LINFO, ("BRouterRouter: produced ", tracks.size(), " alternative route(s)"));
-  return BuildRoutes(tracks, checkpoints);
+  LOG(LINFO, ("BRouterRouter: produced ", routes.size(), " alternative route(s)"));
+  return RouterResultCode::NoError;
 }
 
 bool BRouterRouter::FindClosestProjectionToRoad(m2::PointD const & /*point*/, m2::PointD const & /*direction*/,

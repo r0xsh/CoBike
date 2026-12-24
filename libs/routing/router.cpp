@@ -49,10 +49,10 @@ std::string DebugPrint(RouterType type)
   return ToString(type);
 }
 
-std::vector<Route> IRouter::CalculateRoutes(Checkpoints const & /* checkpoints */,
-                                            m2::PointD const & /* startDirection */, bool /* adjust */,
-                                            RouterDelegate const & /* delegate */)
+RouterResultCode IRouter::CalculateRoutes(Checkpoints const & /* checkpoints */,
+                                          m2::PointD const & /* startDirection */, bool /* adjust */,
+                                          RouterDelegate const & /* delegate */, std::vector<Route> & /* routes */)
 {
-  return {};
+  return RouterResultCode::RouteNotFound;
 }
 }  //  namespace routing

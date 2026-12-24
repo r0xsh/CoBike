@@ -5,6 +5,7 @@
 
 #include "platform/platform.hpp"
 
+#include "base/assert.hpp"
 #include "base/exception.hpp"
 #include "base/logging.hpp"
 #include "base/macros.hpp"
@@ -314,9 +315,9 @@ void AsyncRouter::CalculateRoute()
     m_guides.clear();
   }
 
-  // Prefer IRouter::CalculateRoutes so engines can return multiple alternative
-  // routes. The first route is the "primary" and any additional ones populate
-  // m_alternatives on the RoutingSession.
+  // Engines which support it return multiple alternative routes. The first route
+  // is the "primary" and any additional ones populate m_alternatives on the
+  // RoutingSession.
   std::vector<std::shared_ptr<Route>> routes;
   auto primaryRoute = std::make_shared<Route>(router->GetName(), routeId);
   RouterResultCode code = RouterResultCode::NoError;
@@ -335,22 +336,24 @@ void AsyncRouter::CalculateRoute()
 
     if (code == RouterResultCode::NoError)
     {
-      // Try the multi-route path first; engines that don't override it return an
-      // empty vector via the default implementation in IRouter::CalculateRoutes.
-      auto computed =
-          router->CalculateRoutes(checkpoints, startDirection, adjustToPrevRoute, delegateProxy->GetDelegate());
-      if (computed.empty())
+      if (router->SupportsMultipleRoutes())
       {
-        // Single-route engine.
+        std::vector<Route> computed;
+        code = router->CalculateRoutes(checkpoints, startDirection, adjustToPrevRoute, delegateProxy->GetDelegate(),
+                                       computed);
+        if (code == RouterResultCode::NoError)
+        {
+          CHECK(!computed.empty(), (router->GetName()));
+          for (auto & r : computed)
+            routes.push_back(std::make_shared<Route>(std::move(r)));
+        }
+      }
+      else
+      {
         code = router->CalculateRoute(checkpoints, startDirection, adjustToPrevRoute, delegateProxy->GetDelegate(),
                                       *primaryRoute);
         if (code == RouterResultCode::NoError)
           routes.push_back(primaryRoute);
-      }
-      else
-      {
-        for (auto & r : computed)
-          routes.push_back(std::make_shared<Route>(std::move(r)));
       }
     }
 

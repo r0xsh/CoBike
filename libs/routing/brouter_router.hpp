@@ -34,8 +34,9 @@ public:
                                   bool adjust, RouterDelegate const & delegate, Route & route) override;
 
   /// Produces up to kMaxRoutes Route objects from the BRouter GPX response.
-  std::vector<Route> CalculateRoutes(Checkpoints const & checkpoints, m2::PointD const & startDirection,
-                                     bool adjust, RouterDelegate const & delegate) override;
+  RouterResultCode CalculateRoutes(Checkpoints const & checkpoints, m2::PointD const & startDirection, bool adjust,
+                                   RouterDelegate const & delegate, std::vector<Route> & routes) override;
+  bool SupportsMultipleRoutes() const override { return true; }
 
   bool FindClosestProjectionToRoad(m2::PointD const & point, m2::PointD const & direction, double radius,
                                    EdgeProj & proj) override;

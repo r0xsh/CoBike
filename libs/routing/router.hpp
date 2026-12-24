@@ -78,11 +78,15 @@ public:
                                           bool adjust, RouterDelegate const & delegate, Route & route) = 0;
 
   /// @brief Optional alternative-routes entry point. Engines that can produce multiple
-  /// candidates (e.g. BRouter returning several GPX tracks) override this. The default
-  /// returns an empty vector, so AsyncRouter falls back to CalculateRoute, which keeps the
-  /// engine's result code and the per-build route id.
-  virtual std::vector<Route> CalculateRoutes(Checkpoints const & checkpoints, m2::PointD const & startDirection,
-                                             bool adjust, RouterDelegate const & delegate);
+  /// candidates (e.g. BRouter returning several GPX tracks) override this together with
+  /// SupportsMultipleRoutes(). AsyncRouter calls CalculateRoute for all other engines, which
+  /// keeps the per-build route id.
+  /// @param routes result routes, the primary one first. Not empty if NoError is returned.
+  virtual RouterResultCode CalculateRoutes(Checkpoints const & checkpoints, m2::PointD const & startDirection,
+                                           bool adjust, RouterDelegate const & delegate, std::vector<Route> & routes);
+
+  /// @return true if CalculateRoutes should be used instead of CalculateRoute.
+  virtual bool SupportsMultipleRoutes() const { return false; }
 
   virtual bool FindClosestProjectionToRoad(m2::PointD const & point, m2::PointD const & direction, double radius,
                                            EdgeProj & proj) = 0;
